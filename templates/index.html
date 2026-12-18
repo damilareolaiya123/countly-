@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple, fast word and character counter.">
+  <title>Countly — Word & Character Counter</title>
+  <style>
+    :root {
+      --bg: #f6f7fb; --surface: #fff; --ink: #172033; --muted: #718096;
+      --line: #e8ebf2; --accent: #635bff; --accent-soft: #f0efff;
+      --green: #15966b; --shadow: 0 18px 55px rgba(28, 37, 64, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .topbar {
+      height: 72px; display: flex; align-items: center; justify-content: space-between;
+      max-width: 1120px; margin: auto; padding: 0 28px;
+    }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; letter-spacing:-.6px; }
+    .logo {
+      width:34px; height:34px; border-radius:11px; display:grid; place-items:center;
+      color:white; background:linear-gradient(135deg,#766dff,#5148e5); font-size:17px;
+      box-shadow:0 6px 15px #635bff40;
+    }
+    .top-note { color:var(--muted); font-size:13px; }
+    main { max-width: 920px; margin: 48px auto 70px; padding: 0 22px; }
+    .intro { text-align:center; margin-bottom:30px; }
+    .eyebrow {
+      display:inline-flex; align-items:center; gap:7px; padding:7px 11px;
+      border:1px solid #e5e3ff; background:var(--accent-soft); color:var(--accent);
+      border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.2px;
+    }
+    h1 { font-size:clamp(34px,5vw,48px); letter-spacing:-1.8px; margin:16px 0 10px; line-height:1.08; }
+    .intro p { color:var(--muted); font-size:16px; margin:0; }
+    .workspace {
+      background:var(--surface); border:1px solid var(--line); border-radius:22px;
+      box-shadow:var(--shadow); overflow:hidden;
+    }
+    .editor-head {
+      display:flex; justify-content:space-between; align-items:center; padding:19px 22px;
+      border-bottom:1px solid var(--line);
+    }
+    .editor-title { font-weight:750; font-size:14px; }
+    .privacy { color:var(--green); font-size:12px; font-weight:650; display:flex; gap:6px; align-items:center; }
+    .privacy span { width:7px; height:7px; border-radius:50%; background:#20b47e; }
+    textarea {
+      display:block; width:100%; min-height:260px; resize:vertical; border:0; outline:0;
+      padding:24px; color:var(--ink); font:15px/1.75 inherit; font-family:inherit;
+      font-size:15px; line-height:1.75; background:#fff;
+    }
+    textarea::placeholder { color:#a6afbf; }
+    .editor-foot {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:14px 20px; background:#fcfcfe; border-top:1px solid var(--line);
+    }
+    .hint { color:var(--muted); font-size:12px; }
+    .actions { display:flex; gap:9px; }
+    button {
+      border:0; border-radius:10px; padding:10px 15px; font-weight:700; font-size:13px;
+      cursor:pointer; transition:.18s ease;
+    }
+    button:focus-visible { outline:3px solid #b9b5ff; outline-offset:2px; }
+    .btn-light { background:#f0f2f7; color:#475268; }
+    .btn-light:hover { background:#e7eaf2; }
+    .btn-primary { background:var(--accent); color:white; }
+    .btn-primary:hover { background:#5148e5; transform:translateY(-1px); }
+    .stats-head { display:flex; justify-content:space-between; align-items:center; margin:30px 2px 14px; }
+    .stats-head h2 { margin:0; font-size:17px; letter-spacing:-.3px; }
+    .live { color:var(--muted); font-size:12px; }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; }
+    .stat {
+      background:white; border:1px solid var(--line); border-radius:16px; padding:18px;
+      min-height:112px;
+    }
+    .stat.primary { background:linear-gradient(145deg,#6e66ff,#5148e5); border-color:transparent; color:white; }
+    .stat-label { font-size:12px; color:var(--muted); font-weight:650; }
+    .primary .stat-label { color:#e3e1ff; }
+    .stat-value { margin-top:12px; font-size:29px; font-weight:800; letter-spacing:-1px; }
+    .stat-sub { margin-top:3px; font-size:11px; color:#9aa3b2; }
+    .primary .stat-sub { color:#e3e1ff; }
+    .footer { text-align:center; color:#9aa3b2; font-size:12px; margin-top:28px; }
+    @media(max-width:680px) {
+      .topbar { height:64px; padding:0 18px; }
+      .top-note { display:none; }
+      main { margin-top:28px; padding:0 15px; }
+      .grid { grid-template-columns:repeat(2,1fr); }
+      .editor-head { padding:16px; }
+      textarea { padding:18px; min-height:230px; }
+      .editor-foot { align-items:flex-start; flex-direction:column; padding:14px 16px; }
+      .actions { width:100%; }
+      .actions button { flex:1; }
+      .stat { padding:15px; min-height:102px; }
+      .stat-value { font-size:26px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">C</div>countly</div>
+    <div class="top-note">A simple tool for clearer writing</div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <span class="eyebrow">✦ FREE ONLINE TOOL</span>
+      <h1>Words matter.<br>Know your count.</h1>
+      <p>Count words, characters and more — instantly as you write.</p>
+    </section>
+
+    <section class="workspace" aria-label="Text editor and counter">
+      <div class="editor-head">
+        <div class="editor-title">Your text</div>
+        <div class="privacy"><span></span> Your text stays in this session</div>
+      </div>
+      <textarea id="textInput" spellcheck="true" placeholder="Start typing or paste your text here...">{{ text }}</textarea>
+      <div class="editor-foot">
+        <div class="hint" id="status">Live counting is on</div>
+        <div class="actions">
+          <button class="btn-light" type="button" id="copyBtn">Copy text</button>
+          <button class="btn-primary" type="button" id="clearBtn">Clear text</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-head">
+      <h2>Text statistics</h2>
+      <span class="live">● Updates in real time</span>
+    </div>
+    <section class="grid" aria-live="polite">
+      <div class="stat primary">
+        <div class="stat-label">Words</div>
+        <div class="stat-value" id="words">0</div>
+        <div class="stat-sub">Total word count</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Characters</div>
+        <div class="stat-value" id="characters">0</div>
+        <div class="stat-sub">Including spaces</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">No spaces</div>
+        <div class="stat-value" id="noSpaces">0</div>
+        <div class="stat-sub">Characters only</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Sentences</div>
+        <div class="stat-value" id="sentences">0</div>
+        <div class="stat-sub">Estimated sentences</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Paragraphs</div>
+        <div class="stat-value" id="paragraphs">0</div>
+        <div class="stat-sub">Text blocks</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Reading time</div>
+        <div class="stat-value" id="readingTime">0</div>
+        <div class="stat-sub">Minutes (at 200 wpm)</div>
+      </div>
+    </section>
+    <div class="footer">Countly · A lightweight writing companion</div>
+  </main>
+
+  <script>
+    const input = document.getElementById("textInput");
+    const number = (id, value) => document.getElementById(id).textContent = value;
+
+    function updateCounts() {
+      const text = input.value;
+      const words = text.trim() ? text.trim().split(/\s+/u).length : 0;
+      const sentences = (text.match(/[.!?]+(?=\s|$)/g) || []).length;
+      const paragraphs = text.trim()
+        ? text.trim().split(/\n\s*\n/).filter(p => p.trim()).length : 0;
+      number("words", words);
+      number("characters", [...text].length);
+      number("noSpaces", [...text.replace(/\s/gu, "")].length);
+      number("sentences", sentences);
+      number("paragraphs", paragraphs);
+      number("readingTime", words ? Math.max(1, Math.ceil(words / 200)) : 0);
+    }
+
+    input.addEventListener("input", updateCounts);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      input.value = "";
+      updateCounts();
+      input.focus();
+    });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const status = document.getElementById("status");
+      try {
+        await navigator.clipboard.writeText(input.value);
+        status.textContent = "Text copied to clipboard";
+      } catch {
+        input.select();
+        document.execCommand("copy");
+        status.textContent = "Text copied";
+      }
+    });
+    updateCounts();
+  </script>
+</body>
+</html>
